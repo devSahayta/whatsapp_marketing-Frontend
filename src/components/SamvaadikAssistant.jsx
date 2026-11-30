@@ -64,6 +64,11 @@ const SUGGESTIONS = [
     icon: <IconTemplate />,
   },
   {
+    label: "Template report",
+    prompt: "Show me my template report: status of my templates and why any were rejected",
+    icon: <IconTemplate />,
+  },
+  {
     label: "Schedule a campaign for later",
     prompt: "Help me schedule a campaign for later today",
     icon: <IconClock />,
@@ -139,6 +144,13 @@ function detectLoadingSteps(userMessage, lastAssistantMessage = "") {
       { id: "camp1", label: "Fetching groups" },
       { id: "camp2", label: "Building campaign" },
     ];
+
+  // Template report / status / rejection reason
+  if (
+    m.includes("template") &&
+    /\b(report|status|reject\w*|pause\w*|disable\w*|approv\w*|pending|why)\b/.test(m)
+  )
+    return [{ id: "tmplreport", label: "Checking template status with Meta" }];
 
   // Template
   if (m.includes("template"))
