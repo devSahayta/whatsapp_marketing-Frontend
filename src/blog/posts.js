@@ -23,7 +23,7 @@ export const BLOG_POSTS = [
     category: "Comparison",
     title:
       "WATI vs Interakt vs AiSensy vs Gallabox vs DoubleTick (2026): Pricing, Message Markup and a Cheaper Alternative",
-    metaTitle: "WATI vs Interakt vs AiSensy vs Gallabox vs DoubleTick (2026)",
+    metaTitle: "WATI vs Interakt vs AiSensy vs Gallabox: 2026 Pricing",
     metaDescription:
       "Compare WATI, Interakt, AiSensy, Gallabox and DoubleTick pricing in India for 2026: plan fees, per-message markup over Meta and a no-markup alternative.",
     keywords:
