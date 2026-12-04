@@ -3,6 +3,8 @@
 // Team (Operations Assistant), Phase 1: the owner adds team members, shares
 // each person's invite link, and sees who has joined and agreed. Only shown to
 // accounts on the beta list (see /api/ops/settings).
+// Phase 3: below the team list, the owner sets when the daily WhatsApp
+// messages go out (TeamScheduleSettings).
 import React, { useCallback, useEffect, useState } from "react";
 import {
   Check,
@@ -25,6 +27,7 @@ import {
   updateTeamMember,
 } from "../api/ops";
 import { showError, showSuccess } from "../utils/toast";
+import TeamScheduleSettings from "../components/TeamScheduleSettings";
 
 const errMsg = (err, fallback) =>
   err?.response?.data?.error || err?.message || fallback;
@@ -433,6 +436,8 @@ export default function TeamPage() {
               </ul>
             )}
           </div>
+
+          <TeamScheduleSettings />
         </>
       )}
     </>,

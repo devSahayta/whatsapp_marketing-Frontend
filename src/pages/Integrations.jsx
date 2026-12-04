@@ -13,7 +13,6 @@ import { connectGoogle, disconnectGoogle } from "../api/googleSheets";
 import { fetchIntegrationStatus } from "../api/integrations";
 import { showError, showSuccess } from "../utils/toast";
 import ConnectWhatsappAssistant from "../components/ConnectWhatsappAssistant";
-import TeamScheduleSettings from "../components/TeamScheduleSettings";
 
 const formatDateTime = (value) => {
   if (!value) return "Not available";
@@ -410,9 +409,6 @@ const Integrations = () => {
 
         {/* Renders nothing unless the WhatsApp Assistant is configured */}
         <ConnectWhatsappAssistant />
-
-        {/* Renders nothing unless the Team feature is on for this account */}
-        <TeamScheduleSettings />
       </div>
     </div>
   );

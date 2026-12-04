@@ -6,18 +6,11 @@
 //   - Daily team summary  (to the owner's linked WhatsApp number)
 // Each can be switched off or moved to another time. Times are India time.
 //
-// Renders nothing unless the Team feature is available AND switched on for
-// this account, so other clients never see it. Self-contained, so it can be
-// moved onto the Team page as is:
-//   <TeamScheduleSettings />
+// Shown on the Team page (TeamPage.jsx) once the Team feature is switched on.
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, RefreshCw } from "lucide-react";
-import {
-  getTeamSettings,
-  getTeamSchedule,
-  updateTeamSchedule,
-} from "../api/team";
+import { getOpsSchedule, updateOpsSchedule } from "../api/ops";
 import { showError, showSuccess } from "../utils/toast";
 
 const ROWS = [
@@ -57,7 +50,7 @@ const Toggle = ({ checked, onChange, label }) => (
     aria-label={label}
     onClick={() => onChange(!checked)}
     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-      checked ? "bg-emerald-600" : "bg-slate-300"
+      checked ? "bg-indigo-600" : "bg-slate-300"
     }`}
   >
     <span
@@ -79,15 +72,13 @@ const TeamScheduleSettings = () => {
     let cancelled = false;
     (async () => {
       try {
-        const s = await getTeamSettings();
-        if (!s?.data?.available || !s?.data?.enabled) return; // stays hidden
-        const r = await getTeamSchedule();
+        const r = await getOpsSchedule();
         if (cancelled) return;
         setSaved(r.data.schedule);
         setForm(r.data.schedule);
         setVisible(true);
       } catch {
-        // Feature not available for this account (or older backend): hide.
+        // Team feature off / not available, or an older backend: hide.
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -112,7 +103,7 @@ const TeamScheduleSettings = () => {
         payload[`${key}_time`] = form[`${key}_time`];
         payload[`${key}_enabled`] = form[`${key}_enabled`];
       }
-      const r = await updateTeamSchedule(payload);
+      const r = await updateOpsSchedule(payload);
       setSaved(r.data.schedule);
       setForm(r.data.schedule);
       showSuccess("Daily message times saved.");
@@ -126,16 +117,16 @@ const TeamScheduleSettings = () => {
   if (loading || !visible || !form) return null;
 
   return (
-    <article className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
       <div className="flex items-center gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-100">
-          <CalendarClock className="h-6 w-6 text-emerald-600" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
+          <CalendarClock className="h-5 w-5 text-indigo-600" />
         </div>
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">
+          <h2 className="text-base font-semibold text-slate-900">
             Team daily messages
           </h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-0.5 text-sm text-slate-600">
             Choose when your team gets their WhatsApp task list and check-in,
             and when you get the daily summary. Times are India time (IST).
           </p>
@@ -169,7 +160,7 @@ const TeamScheduleSettings = () => {
                   value={form[`${key}_time`]}
                   disabled={!on}
                   onChange={(e) => set(`${key}_time`, e.target.value)}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none disabled:bg-slate-50 disabled:text-gray-400"
+                  className="rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none disabled:bg-slate-50 disabled:text-gray-400"
                 />
                 <span className="w-20 text-xs text-gray-500">
                   {on ? formatTime(form[`${key}_time`]) : "Off"}
@@ -190,7 +181,7 @@ const TeamScheduleSettings = () => {
           type="button"
           onClick={handleSave}
           disabled={!dirty || saving}
-          className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : null}
           {saving ? "Saving..." : "Save times"}
@@ -199,13 +190,13 @@ const TeamScheduleSettings = () => {
           <button
             type="button"
             onClick={() => setForm(saved)}
-            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
             Undo changes
           </button>
         ) : null}
       </div>
-    </article>
+    </section>
   );
 };
 

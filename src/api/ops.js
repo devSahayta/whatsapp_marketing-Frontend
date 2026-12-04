@@ -15,3 +15,8 @@ export const resendTeamInvite = (staffId) =>
   apiClient.post(`api/ops/staff/${staffId}/invite`);
 export const removeTeamMember = (staffId) =>
   apiClient.delete(`api/ops/staff/${staffId}`);
+
+// Daily messages (Phase 3): morning task list, evening check-in, owner summary
+export const getOpsSchedule = () => apiClient.get("api/ops/settings/schedule");
+export const updateOpsSchedule = (schedule) =>
+  apiClient.put("api/ops/settings/schedule", schedule);
