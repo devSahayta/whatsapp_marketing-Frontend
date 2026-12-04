@@ -44,6 +44,7 @@ const WooCommerceTemplateGuide = lazy(
 );
 const ShopifyPage = lazy(() => import("./pages/ShopifyPage"));
 const ApiKeysPage = lazy(() => import("./pages/ApiKeysPage"));
+const TeamPage = lazy(() => import("./pages/TeamPage"));
 const PaymentLogsPage = lazy(() => import("./pages/PaymentLogsPage"));
 const SamvaadikAssistant = lazy(
   () => import("./components/SamvaadikAssistant"),
@@ -467,6 +468,14 @@ export function AppContent() {
               element={
                 <PrivateSubscribedRoute>
                   <ApiKeysPage />
+                </PrivateSubscribedRoute>
+              }
+            />
+            <Route
+              path="/team"
+              element={
+                <PrivateSubscribedRoute>
+                  <TeamPage />
                 </PrivateSubscribedRoute>
               }
             />

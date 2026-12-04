@@ -1,0 +1,440 @@
+// src/pages/TeamPage.jsx
+//
+// Team (Operations Assistant), Phase 1: the owner adds team members, shares
+// each person's invite link, and sees who has joined and agreed. Only shown to
+// accounts on the beta list (see /api/ops/settings).
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Check,
+  ClipboardCopy,
+  Loader2,
+  MessageCircle,
+  RefreshCw,
+  Trash2,
+  UserPlus,
+  Users,
+  X,
+} from "lucide-react";
+import {
+  addTeamMember,
+  getOpsSettings,
+  listTeam,
+  removeTeamMember,
+  resendTeamInvite,
+  setOpsEnabled,
+  updateTeamMember,
+} from "../api/ops";
+import { showError, showSuccess } from "../utils/toast";
+
+const errMsg = (err, fallback) =>
+  err?.response?.data?.error || err?.message || fallback;
+
+const STATUS = {
+  invited: {
+    label: "Waiting to join",
+    cls: "bg-amber-50 text-amber-700 border-amber-100",
+  },
+  active: {
+    label: "Joined",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-100",
+  },
+};
+
+function CopyButton({ text, label = "Copy" }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      showError("Couldn't copy. Please select the text and copy it.");
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+        copied
+          ? "bg-emerald-100 text-emerald-700"
+          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+      }`}
+    >
+      {copied ? (
+        <Check className="h-3.5 w-3.5" />
+      ) : (
+        <ClipboardCopy className="h-3.5 w-3.5" />
+      )}
+      {copied ? "Copied!" : label}
+    </button>
+  );
+}
+
+function InviteBox({ name, phone, invite, onClose }) {
+  // Opens a WhatsApp chat with this person with the invite already typed,
+  // so the owner only has to press Send.
+  const sendUrl = `https://wa.me/${phone}?text=${encodeURIComponent(invite.share_text)}`;
+  const steps = [
+    `Press the green button and send the message to ${name}.`,
+    `${name} taps the link in it. WhatsApp opens with a message already typed. They just press Send.`,
+    `${name} gets a question and replies YES. This page then shows "Joined".`,
+  ];
+  return (
+    <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-base font-semibold text-indigo-900">
+            Invite {name} to join
+          </p>
+          <p className="mt-0.5 text-xs text-indigo-700">
+            The link works only from +{phone} and lasts{" "}
+            {invite.expires_in_hours} hours.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="rounded-lg p-1 text-indigo-500 hover:bg-indigo-100"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <ol className="mt-4 space-y-2">
+        {steps.map((s, i) => (
+          <li key={i} className="flex items-start gap-3 text-sm text-slate-700">
+            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
+              {i + 1}
+            </span>
+            <span>{s}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <a
+          href={sendUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+        >
+          <MessageCircle className="h-4 w-4" />
+          Send invite on WhatsApp
+        </a>
+        <CopyButton text={invite.share_text} label="Copy message" />
+        {invite.wa_me_link && (
+          <CopyButton text={invite.wa_me_link} label="Copy link only" />
+        )}
+      </div>
+
+      <details className="mt-3">
+        <summary className="cursor-pointer text-xs font-medium text-indigo-700">
+          See the message they will get
+        </summary>
+        <p className="mt-2 whitespace-pre-line break-words rounded-xl bg-white p-3 text-sm text-slate-700">
+          {invite.share_text}
+        </p>
+      </details>
+    </div>
+  );
+}
+
+export default function TeamPage() {
+  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState(null); // { available, enabled }
+  const [staff, setStaff] = useState([]);
+  const [form, setForm] = useState({ name: "", phone: "", role: "staff" });
+  const [saving, setSaving] = useState(false);
+  const [invite, setInvite] = useState(null); // { name, invite }
+  const [busyId, setBusyId] = useState(null);
+
+  const loadTeam = useCallback(async () => {
+    try {
+      const { data } = await listTeam();
+      setStaff(data.staff || []);
+    } catch (err) {
+      showError(errMsg(err, "Couldn't load your team."));
+    }
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data } = await getOpsSettings();
+        if (!alive) return;
+        setSettings(data);
+        if (data.available && data.enabled) await loadTeam();
+      } catch (err) {
+        if (alive) setSettings({ available: false, enabled: false });
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [loadTeam]);
+
+  // While someone hasn't joined yet, check again every 8 seconds so the page
+  // flips to "Joined" by itself once they reply YES.
+  const waiting = staff.some((m) => m.status === "invited");
+  useEffect(() => {
+    if (!waiting || !settings?.enabled) return undefined;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") loadTeam();
+    }, 8000);
+    return () => clearInterval(id);
+  }, [waiting, settings?.enabled, loadTeam]);
+
+  const toggleEnabled = async (enabled) => {
+    try {
+      await setOpsEnabled(enabled);
+      setSettings((s) => ({ ...s, enabled }));
+      if (enabled) await loadTeam();
+      showSuccess(enabled ? "Team feature is on." : "Team feature is off.");
+    } catch (err) {
+      showError(errMsg(err, "Couldn't change this setting."));
+    }
+  };
+
+  const onAdd = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    try {
+      const { data } = await addTeamMember(form);
+      setInvite({
+        name: data.staff.name,
+        phone: data.staff.phone,
+        invite: data.invite,
+      });
+      setForm({ name: "", phone: "", role: "staff" });
+      await loadTeam();
+    } catch (err) {
+      showError(errMsg(err, "Couldn't add this person."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const onResend = async (member) => {
+    setBusyId(member.staff_id);
+    try {
+      const { data } = await resendTeamInvite(member.staff_id);
+      setInvite({
+        name: member.name,
+        phone: member.phone,
+        invite: data.invite,
+      });
+    } catch (err) {
+      showError(errMsg(err, "Couldn't create a new invite."));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const onRole = async (member, role) => {
+    setBusyId(member.staff_id);
+    try {
+      await updateTeamMember(member.staff_id, { role });
+      await loadTeam();
+    } catch (err) {
+      showError(errMsg(err, "Couldn't change the role."));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const onRemove = async (member) => {
+    if (
+      !window.confirm(
+        `Remove ${member.name} from your team? They will stop getting messages.`,
+      )
+    )
+      return;
+    setBusyId(member.staff_id);
+    try {
+      await removeTeamMember(member.staff_id);
+      if (invite?.name === member.name) setInvite(null);
+      await loadTeam();
+      showSuccess(`${member.name} was removed.`);
+    } catch (err) {
+      showError(errMsg(err, "Couldn't remove this person."));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const shell = (children) => (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 px-4 py-8">
+      <div className="mx-auto max-w-4xl space-y-6">{children}</div>
+    </div>
+  );
+
+  if (loading) {
+    return shell(
+      <div className="flex items-center justify-center rounded-3xl border border-gray-200 bg-white p-12 shadow-sm">
+        <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+      </div>,
+    );
+  }
+
+  if (!settings?.available) {
+    return shell(
+      <div className="rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+        <Users className="mx-auto h-8 w-8 text-slate-400" />
+        <h1 className="mt-3 text-lg font-semibold text-slate-900">Team</h1>
+        <p className="mt-1 text-sm text-slate-600">
+          This feature isn't available for your account yet.
+        </p>
+      </div>,
+    );
+  }
+
+  return shell(
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900">
+            <Users className="h-6 w-6 text-indigo-600" /> Team
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Add your team members. They join from their own WhatsApp number.
+          </p>
+        </div>
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+          <input
+            type="checkbox"
+            checked={!!settings.enabled}
+            onChange={(e) => toggleEnabled(e.target.checked)}
+            className="h-4 w-4 accent-indigo-600"
+          />
+          Team feature on
+        </label>
+      </div>
+
+      {!settings.enabled ? (
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-slate-600 shadow-sm">
+          Switch on the Team feature above to add people.
+        </div>
+      ) : (
+        <>
+          {invite && (
+            <InviteBox
+              name={invite.name}
+              phone={invite.phone}
+              invite={invite.invite}
+              onClose={() => setInvite(null)}
+            />
+          )}
+
+          <form
+            onSubmit={onAdd}
+            className="grid gap-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto_auto]"
+          >
+            <input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Name"
+              maxLength={80}
+              required
+              className="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            />
+            <input
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="WhatsApp number (10 digits)"
+              inputMode="tel"
+              required
+              className="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            />
+            <select
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              className="rounded-xl border border-gray-300 px-3 py-2 text-sm"
+            >
+              <option value="staff">Staff</option>
+              <option value="manager">Manager</option>
+            </select>
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <UserPlus className="h-4 w-4" />
+              )}
+              Add
+            </button>
+          </form>
+
+          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            {staff.length === 0 ? (
+              <p className="p-6 text-sm text-slate-600">
+                No team members yet. Add the first one above.
+              </p>
+            ) : (
+              <ul className="divide-y divide-gray-100">
+                {staff.map((m) => {
+                  const st = STATUS[m.status] || STATUS.invited;
+                  const busy = busyId === m.staff_id;
+                  return (
+                    <li
+                      key={m.staff_id}
+                      className="flex flex-wrap items-center gap-3 px-5 py-4"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-900">
+                          {m.name}
+                        </p>
+                        <p className="text-xs text-slate-500">+{m.phone}</p>
+                      </div>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${st.cls}`}
+                      >
+                        {st.label}
+                      </span>
+                      <select
+                        value={m.role}
+                        disabled={busy}
+                        onChange={(e) => onRole(m, e.target.value)}
+                        className="rounded-lg border border-gray-300 px-2 py-1 text-xs"
+                      >
+                        <option value="staff">Staff</option>
+                        <option value="manager">Manager</option>
+                      </select>
+                      {m.status === "invited" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => onResend(m)}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-60"
+                        >
+                          <RefreshCw className="h-3.5 w-3.5" /> New invite
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => onRemove(m)}
+                        aria-label={`Remove ${m.name}`}
+                        className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+    </>,
+  );
+}
