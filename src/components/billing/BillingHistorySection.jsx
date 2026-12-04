@@ -138,6 +138,14 @@ const TOOL_LABELS = {
   find_contact: "Found a contact",
   send_text_message: "Sent a message",
   open_template_picker: "Prepared a template send",
+  // Team assistant
+  ops_log_update: "Saved a team work update",
+  ops_update_task: "Updated a team task",
+  ops_assign_task: "Assigned a team task",
+  ops_my_tasks: "Looked up tasks",
+  ops_team_tasks: "Looked up team tasks",
+  ops_team_updates: "Read team updates",
+  ops_list_staff: "Looked up the team",
 };
 
 // Tools that change something win the headline over read-only look-ups.
@@ -152,6 +160,9 @@ const ACTION_TOOLS = new Set([
   "create_group_from_sheet",
   "send_text_message",
   "open_template_picker",
+  "ops_log_update",
+  "ops_update_task",
+  "ops_assign_task",
 ]);
 
 const toolLabel = (t) => TOOL_LABELS[t] || "Assistant action";

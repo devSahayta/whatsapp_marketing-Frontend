@@ -1,0 +1,17 @@
+// src/api/ops.js — Team (Operations Assistant) endpoints.
+// The account is taken server-side from the signed-in user's token.
+import apiClient from "./apiClient";
+
+export const getOpsSettings = () => apiClient.get("api/ops/settings");
+export const setOpsEnabled = (enabled) =>
+  apiClient.put("api/ops/settings", { enabled });
+
+export const listTeam = () => apiClient.get("api/ops/staff");
+export const addTeamMember = ({ name, phone, role }) =>
+  apiClient.post("api/ops/staff", { name, phone, role });
+export const updateTeamMember = (staffId, patch) =>
+  apiClient.patch(`api/ops/staff/${staffId}`, patch);
+export const resendTeamInvite = (staffId) =>
+  apiClient.post(`api/ops/staff/${staffId}/invite`);
+export const removeTeamMember = (staffId) =>
+  apiClient.delete(`api/ops/staff/${staffId}`);

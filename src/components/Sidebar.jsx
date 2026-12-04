@@ -17,6 +17,7 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Smartphone,
+  Users,
   X,
 } from "lucide-react";
 import useAuthUser from "../hooks/useAuthUser";
@@ -24,6 +25,7 @@ import useSubscription from "../hooks/useSubscription";
 import { useUserCredits } from "../hooks/useUserCredits";
 import "../styles/sidebar.css";
 import SamvaadikAIMark from "./SamvaadikAIMark";
+import { getOpsSettings } from "../api/ops";
 
 const links = [
   { name: "Analytics", path: "/", icon: <BarChart3 size={18} /> },
@@ -36,6 +38,9 @@ const links = [
   { name: "Agents", path: "/agents", icon: <Bot size={18} /> },
   { name: "API Keys", path: "/api-keys", icon: <Key size={18} /> },
 ];
+
+// Shown only to accounts that are on the Team beta list (checked with the server).
+const teamLink = { name: "Team", path: "/team", icon: <Users size={18} /> };
 
 const getRemainingDays = (value) => {
   if (!value) return null;
@@ -62,6 +67,22 @@ const Sidebar = ({ isOpen, onClose }) => {
   const drawerRef = useRef(null);
   const accountRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [teamAvailable, setTeamAvailable] = useState(false);
+
+  useEffect(() => {
+    if (!userId) return undefined;
+    let alive = true;
+    getOpsSettings()
+      .then(({ data }) => {
+        if (alive) setTeamAvailable(!!data?.available);
+      })
+      .catch(() => {
+        if (alive) setTeamAvailable(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
 
   const { loading, active, plan, expiresAt } = useSubscription(userId, {
     enabled: true,
@@ -190,7 +211,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         </div>
 
         <nav className="sidebar-links">
-          {links.map((l) => (
+          {(teamAvailable ? [...links, teamLink] : links).map((l) => (
             <NavLink
               key={l.path}
               to={l.path}
