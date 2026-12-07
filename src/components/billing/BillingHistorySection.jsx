@@ -146,6 +146,7 @@ const TOOL_LABELS = {
   ops_team_tasks: "Looked up team tasks",
   ops_team_updates: "Read team updates",
   ops_list_staff: "Looked up the team",
+  voice_note: "Transcribed a voice note",
 };
 
 // Tools that change something win the headline over read-only look-ups.
