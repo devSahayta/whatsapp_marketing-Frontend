@@ -4,8 +4,8 @@
 // A plain guide for the owner, plus a Hinglish cheat sheet the owner can copy
 // and forward to the team on WhatsApp. Static content, no API calls.
 //
-// Keep this in step with what is live. Voice notes (Phase 4) are marked
-// "coming soon" until they are released: remove VOICE_SOON then.
+// Keep this in step with what is live. VOICE_SOON = true marks voice notes
+// as "coming soon" (they went live with Phase 4).
 
 import { useState } from "react";
 import {
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { showError } from "../utils/toast";
 
-const VOICE_SOON = true;
+const VOICE_SOON = false;
 
 const Section = ({ icon: Icon, title, badge, children }) => (
   <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -89,7 +89,7 @@ const STAFF_TEXT = [
   '• "Mujhe 4 baje yaad dilana stock list bhejna" – 4 baje reminder aayega',
   VOICE_SOON
     ? "• Voice note – jaldi aa raha hai: bol ke bhi kaam bata paayenge"
-    : '• Voice note bhejo – assistant pehle batayega "I heard: …", phir kaam karega',
+    : '• Voice note bhejo – assistant pehle dikhayega "Heard: …" (2 minute tak)',
   "",
   "*Assistant khud kab message karega*",
   "• Subah: aaj ke aapke tasks",
@@ -237,13 +237,18 @@ export default function TeamGuide() {
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Before doing anything, the assistant replies with what it heard ("I
-            heard: …"), so any mistake is easy to spot.
+            Every reply starts with what the assistant heard ("Heard: …"), so
+            any mistake is easy to spot.
+          </li>
+          <li>
+            Before giving someone a task or a reminder from a voice note, it
+            says what it understood and asks for a <b>yes</b> first.
           </li>
           <li>
             If the voice note is unclear or too noisy, it asks the person to say
             it again or type it. It never guesses a task.
           </li>
+          <li>Voice notes can be up to 2 minutes long.</li>
           <li>
             A voice note costs a little more than a typed message, because the
             audio is first turned into text.
@@ -303,7 +308,7 @@ export default function TeamGuide() {
             ],
             [
               VOICE_SOON ? "Voice note (jaldi aa raha hai)" : "Voice note",
-              'Bol ke bhi kaam bata sakte ho. Assistant pehle batayega "I heard: …"',
+              'Bol ke bhi kaam bata sakte ho. Assistant pehle dikhayega "Heard: …"',
             ],
             [<Code key="r">reset</Code>, "Chat naye se shuru"],
           ]}
