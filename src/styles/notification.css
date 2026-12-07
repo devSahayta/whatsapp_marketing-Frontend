@@ -489,6 +489,10 @@
   background: #fff7ed;
   color: #ea580c;
 }
+.nb-tag--ops_paused {
+  background: #fef2f2;
+  color: #dc2626;
+}
 
 /* ── Empty state ─────────────────────────────────────────────── */
 .nb-empty {

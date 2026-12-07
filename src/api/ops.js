@@ -20,3 +20,6 @@ export const removeTeamMember = (staffId) =>
 export const getOpsSchedule = () => apiClient.get("api/ops/settings/schedule");
 export const updateOpsSchedule = (schedule) =>
   apiClient.put("api/ops/settings/schedule", schedule);
+
+// Tasks tab (Phase 5): read-only list. params: { status, staff_id, day, page }
+export const listTeamTasks = (params) => apiClient.get("api/ops/tasks", { params });

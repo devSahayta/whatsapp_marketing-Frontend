@@ -5,10 +5,17 @@
 // accounts on the beta list (see /api/ops/settings).
 // Phase 3: below the team list, the owner sets when the daily WhatsApp
 // messages go out (TeamScheduleSettings).
+// Phase 5: a "Tasks" tab shows the team's tasks (read-only, TeamTasks).
+// The open tab is kept in the URL (?tab=tasks) so it can be linked to.
+// "How it works" (TeamGuide) explains the feature to the owner, and is also
+// shown under the switch while the feature is still off.
 import React, { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
+  BookOpen,
   Check,
   ClipboardCopy,
+  ClipboardList,
   Loader2,
   MessageCircle,
   RefreshCw,
@@ -28,6 +35,14 @@ import {
 } from "../api/ops";
 import { showError, showSuccess } from "../utils/toast";
 import TeamScheduleSettings from "../components/TeamScheduleSettings";
+import TeamTasks from "../components/TeamTasks";
+import TeamGuide from "../components/TeamGuide";
+
+const TABS = [
+  { key: "members", label: "Team members", icon: Users },
+  { key: "tasks", label: "Tasks", icon: ClipboardList },
+  { key: "guide", label: "How it works", icon: BookOpen },
+];
 
 const errMsg = (err, fallback) =>
   err?.response?.data?.error || err?.message || fallback;
@@ -152,6 +167,12 @@ export default function TeamPage() {
   const [saving, setSaving] = useState(false);
   const [invite, setInvite] = useState(null); // { name, invite }
   const [busyId, setBusyId] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = TABS.some((t) => t.key === searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : "members";
+  const openTab = (key) =>
+    setSearchParams(key === "members" ? {} : { tab: key }, { replace: true });
 
   const loadTeam = useCallback(async () => {
     try {
@@ -320,124 +341,159 @@ export default function TeamPage() {
       </div>
 
       {!settings.enabled ? (
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-slate-600 shadow-sm">
-          Switch on the Team feature above to add people.
-        </div>
+        <>
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-slate-600 shadow-sm">
+            Switch on the Team feature above to add people. Here is how it
+            works:
+          </div>
+          <TeamGuide />
+        </>
       ) : (
         <>
-          {invite && (
-            <InviteBox
-              name={invite.name}
-              phone={invite.phone}
-              invite={invite.invite}
-              onClose={() => setInvite(null)}
-            />
-          )}
-
-          <form
-            onSubmit={onAdd}
-            className="grid gap-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto_auto]"
+          <div
+            role="tablist"
+            className="flex gap-1 rounded-2xl border border-gray-200 bg-white p-1 shadow-sm"
           >
-            <input
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Name"
-              maxLength={80}
-              required
-              className="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-            <input
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="WhatsApp number (10 digits)"
-              inputMode="tel"
-              required
-              className="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-            />
-            <select
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
-              className="rounded-xl border border-gray-300 px-3 py-2 text-sm"
-            >
-              <option value="staff">Staff</option>
-              <option value="manager">Manager</option>
-            </select>
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <UserPlus className="h-4 w-4" />
-              )}
-              Add
-            </button>
-          </form>
-
-          <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-            {staff.length === 0 ? (
-              <p className="p-6 text-sm text-slate-600">
-                No team members yet. Add the first one above.
-              </p>
-            ) : (
-              <ul className="divide-y divide-gray-100">
-                {staff.map((m) => {
-                  const st = STATUS[m.status] || STATUS.invited;
-                  const busy = busyId === m.staff_id;
-                  return (
-                    <li
-                      key={m.staff_id}
-                      className="flex flex-wrap items-center gap-3 px-5 py-4"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-slate-900">
-                          {m.name}
-                        </p>
-                        <p className="text-xs text-slate-500">+{m.phone}</p>
-                      </div>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${st.cls}`}
-                      >
-                        {st.label}
-                      </span>
-                      <select
-                        value={m.role}
-                        disabled={busy}
-                        onChange={(e) => onRole(m, e.target.value)}
-                        className="rounded-lg border border-gray-300 px-2 py-1 text-xs"
-                      >
-                        <option value="staff">Staff</option>
-                        <option value="manager">Manager</option>
-                      </select>
-                      {m.status === "invited" && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => onResend(m)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-60"
-                        >
-                          <RefreshCw className="h-3.5 w-3.5" /> New invite
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => onRemove(m)}
-                        aria-label={`Remove ${m.name}`}
-                        className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 disabled:opacity-60"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            {TABS.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => openTab(key)}
+                className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition sm:gap-2 sm:px-4 sm:text-sm ${
+                  tab === key
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {label}
+              </button>
+            ))}
           </div>
 
-          <TeamScheduleSettings />
+          {tab === "tasks" ? (
+            <TeamTasks />
+          ) : tab === "guide" ? (
+            <TeamGuide />
+          ) : (
+            <>
+              {invite && (
+                <InviteBox
+                  name={invite.name}
+                  phone={invite.phone}
+                  invite={invite.invite}
+                  onClose={() => setInvite(null)}
+                />
+              )}
+
+              <form
+                onSubmit={onAdd}
+                className="grid gap-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_1fr_auto_auto]"
+              >
+                <input
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Name"
+                  maxLength={80}
+                  required
+                  className="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+                <input
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  placeholder="WhatsApp number (10 digits)"
+                  inputMode="tel"
+                  required
+                  className="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                />
+                <select
+                  value={form.role}
+                  onChange={(e) => setForm({ ...form, role: e.target.value })}
+                  className="rounded-xl border border-gray-300 px-3 py-2 text-sm"
+                >
+                  <option value="staff">Staff</option>
+                  <option value="manager">Manager</option>
+                </select>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                >
+                  {saving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <UserPlus className="h-4 w-4" />
+                  )}
+                  Add
+                </button>
+              </form>
+
+              <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+                {staff.length === 0 ? (
+                  <p className="p-6 text-sm text-slate-600">
+                    No team members yet. Add the first one above.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-gray-100">
+                    {staff.map((m) => {
+                      const st = STATUS[m.status] || STATUS.invited;
+                      const busy = busyId === m.staff_id;
+                      return (
+                        <li
+                          key={m.staff_id}
+                          className="flex flex-wrap items-center gap-3 px-5 py-4"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-semibold text-slate-900">
+                              {m.name}
+                            </p>
+                            <p className="text-xs text-slate-500">+{m.phone}</p>
+                          </div>
+                          <span
+                            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${st.cls}`}
+                          >
+                            {st.label}
+                          </span>
+                          <select
+                            value={m.role}
+                            disabled={busy}
+                            onChange={(e) => onRole(m, e.target.value)}
+                            className="rounded-lg border border-gray-300 px-2 py-1 text-xs"
+                          >
+                            <option value="staff">Staff</option>
+                            <option value="manager">Manager</option>
+                          </select>
+                          {m.status === "invited" && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => onResend(m)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-60"
+                            >
+                              <RefreshCw className="h-3.5 w-3.5" /> New invite
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => onRemove(m)}
+                            aria-label={`Remove ${m.name}`}
+                            className="rounded-lg p-2 text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              <TeamScheduleSettings />
+            </>
+          )}
         </>
       )}
     </>,

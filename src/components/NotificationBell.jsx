@@ -24,6 +24,7 @@ const fmtTime = (ts) => {
 const getTypeIcon = (type, message_type) => {
   if (type === "subscription_expiry") return "⚠️";
   if (type === "order_placed") return "🛍️";
+  if (type === "ops_paused") return "⏸️";
   if (message_type === "image") return "📷";
   if (message_type === "audio") return "🎵";
   if (message_type === "document") return "📄";
@@ -201,7 +202,9 @@ function NotificationPanel({
                         ? "Order"
                         : n.type === "subscription_expiry"
                           ? "Subscription"
-                          : "Alert"}
+                          : n.type === "ops_paused"
+                            ? "Credits"
+                            : "Alert"}
                   </span>
                 </div>
               </div>
@@ -380,6 +383,12 @@ export default function NotificationBell({ userId }) {
       } catch (e) {
         console.error(e);
       }
+    }
+    if (n.type === "ops_paused") {
+      // Team assistant stopped: credits used up. Open the top-up page.
+      setIsOpen(false);
+      navigate("/pricing");
+      return;
     }
     if (n.chat_id) {
       setIsOpen(false);
