@@ -85,6 +85,7 @@ const STAFF_TEXT = [
   "*Roz ka kaam*",
   "• *tasks* – aapke saare open tasks, number ke saath",
   "• *done 2* ya *2 ho gaya* – list ka task no. 2 done",
+  "• Task mein kuch maanga ho (jaise update ya time) to wo reply mein bhejo – kuch missing ho to assistant batayega, poora hone par jisne task diya usko message chala jaata hai",
   '• "Mehta ji ko call kar diya, size 14 chahiye" – aapka update save ho jaata hai',
   '• "Mujhe 4 baje yaad dilana stock list bhejna" – 4 baje reminder aayega',
   VOICE_SOON
@@ -197,6 +198,30 @@ export default function TeamGuide() {
             ],
           ]}
         />
+        <p className="font-medium text-slate-800">When a task is finished</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            If the task asks for something specific (for example "send the
+            project update with the time needed"), the assistant checks the
+            person's reply against it. If something is missing, it tells them
+            what is still needed and who asked for it. It does not mark the task
+            done yet.
+          </li>
+          <li>
+            When the reply covers everything, the task is marked done and the
+            person who gave it (you or the manager) gets a WhatsApp message with
+            the reply.
+          </li>
+          <li>
+            If the person says they can't give the missing part, the task is
+            still closed. The message then shows what is <b>still missing</b>.
+          </li>
+          <li>
+            This message reaches you even if you haven't chatted with the
+            assistant in the last 24 hours. Tap <b>Show team tasks</b> on it to
+            see the team's open work.
+          </li>
+        </ul>
         <p className="text-xs text-slate-500">
           The <b>Tasks</b> tab on this page shows every task. You can filter it
           by person, date and status.
@@ -268,6 +293,11 @@ export default function TeamGuide() {
             <Code>summary</Code>.
           </li>
           <li>
+            When a task asks for something specific, the assistant checks the
+            reply to it, so <Code>done 2</Code> for that task uses credits like
+            a normal chat.
+          </li>
+          <li>
             If your credits run out, the team assistant pauses. You get an alert
             (bell icon), and a WhatsApp message if you have chatted with the
             assistant in the last 24 hours. Top up and it starts again.
@@ -297,6 +327,10 @@ export default function TeamGuide() {
                 <Code>done 2</Code> ya <Code>2 ho gaya</Code>
               </span>,
               "List ka task no. 2 done ho jaata hai",
+            ],
+            [
+              '"Project update: 3 kaam, 2 din lagenge"',
+              "Task mein jo maanga tha wo bhejo. Kuch missing ho to assistant batayega kya chahiye. Poora hone par task done aur jisne task diya usko message chala jaata hai",
             ],
             [
               '"Mehta ji ko call kar diya, size 14 chahiye"',
