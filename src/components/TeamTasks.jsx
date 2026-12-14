@@ -2,13 +2,14 @@
 //
 // Team (Operations Assistant), Phase 5: the "Tasks" tab on the Team page.
 // A read-only view of the tasks given and finished on WhatsApp, with filters
-// for status, person and day. Nothing can be changed from here: tasks are
-// created and updated by chatting with the assistant.
+// for status, person and day. Tasks are created and updated by chatting with
+// the assistant. Photo proof sent for a task can be viewed (and deleted) here.
 
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   CalendarDays,
+  Camera,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -18,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { listTeamTasks } from "../api/ops";
+import TaskPhotos from "./TaskPhotos";
 
 const STATUS_TABS = [
   { key: "open", label: "Open" },
@@ -103,6 +105,7 @@ export default function TeamTasks() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [photoTask, setPhotoTask] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -319,6 +322,22 @@ export default function TeamTasks() {
                         {" · "}
                         {formatWhen(t.created_at, tz)}
                       </p>
+                      {(t.proof_required || t.photo_count > 0) && (
+                        <button
+                          type="button"
+                          onClick={() => setPhotoTask(t)}
+                          className={`mt-1.5 inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs font-medium transition ${
+                            t.photo_count > 0
+                              ? "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                              : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+                          }`}
+                        >
+                          <Camera className="h-3.5 w-3.5" />
+                          {t.photo_count > 0
+                            ? `View photo${t.photo_count > 1 ? `s (${t.photo_count})` : ""}`
+                            : "Photo needed"}
+                        </button>
+                      )}
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <span
@@ -384,7 +403,17 @@ export default function TeamTasks() {
 
       <p className="text-xs text-slate-500">
         Tasks are given and updated on WhatsApp. This list is for viewing only.
+        Photos sent as proof are kept for 30 days.
       </p>
+
+      {photoTask && (
+        <TaskPhotos
+          task={photoTask}
+          timezone={tz}
+          onClose={() => setPhotoTask(null)}
+          onChanged={load}
+        />
+      )}
     </div>
   );
 }

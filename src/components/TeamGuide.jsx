@@ -91,6 +91,7 @@ const STAFF_TEXT = [
   VOICE_SOON
     ? "• Voice note – jaldi aa raha hai: bol ke bhi kaam bata paayenge"
     : '• Voice note bhejo – assistant pehle dikhayega "Heard: …" (2 minute tak)',
+  '• Task mein "photo needed" likha ho to kaam ki photo bhejo – photo aate hi task done ho jaata hai',
   "",
   "*Assistant khud kab message karega*",
   "• Subah: aaj ke aapke tasks",
@@ -222,9 +223,32 @@ export default function TeamGuide() {
             see the team's open work.
           </li>
         </ul>
+        <p className="font-medium text-slate-800">Photo proof</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            Ask for a photo when you give the task, for example "Ravi ko bolo
+            showcase saaf kare, photo bhejna".
+          </li>
+          <li>
+            The person finishes the task by sending a photo of the work on
+            WhatsApp. Saying "done" without the photo is not enough: the
+            assistant asks for the photo first.
+          </li>
+          <li>
+            You (or the manager who gave it) get the photo on WhatsApp, even if
+            you haven't chatted with the assistant in the last 24 hours.
+          </li>
+          <li>
+            A manager or you can still close the task without a photo if needed.
+          </li>
+          <li>
+            Saving photos and closing the task costs no credits. A note written
+            with the photo is read by the assistant, like a normal message.
+          </li>
+        </ul>
         <p className="text-xs text-slate-500">
           The <b>Tasks</b> tab on this page shows every task. You can filter it
-          by person, date and status.
+          by person, date and status, and open the photos sent for a task.
         </p>
       </Section>
 
@@ -344,6 +368,10 @@ export default function TeamGuide() {
               VOICE_SOON ? "Voice note (jaldi aa raha hai)" : "Voice note",
               'Bol ke bhi kaam bata sakte ho. Assistant pehle dikhayega "Heard: …"',
             ],
+            [
+              "Photo bhejo",
+              'Task mein "photo needed" ho to kaam ki photo bhejo. Photo aate hi task done aur jisne task diya usko photo chali jaati hai',
+            ],
             [<Code key="r">reset</Code>, "Chat naye se shuru"],
           ]}
         />
@@ -361,6 +389,11 @@ export default function TeamGuide() {
             see their tasks and updates.
           </li>
           <li>Removing a person on this page stops their messages at once.</li>
+          <li>
+            Photos sent as proof are stored privately and deleted automatically
+            after 30 days. You can delete a photo sooner from the <b>Tasks</b>{" "}
+            tab.
+          </li>
           <li>One WhatsApp number can belong to only one business.</li>
           <li>
             The assistant only helps with your business's work. It politely

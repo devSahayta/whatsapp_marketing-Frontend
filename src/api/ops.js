@@ -22,4 +22,11 @@ export const updateOpsSchedule = (schedule) =>
   apiClient.put("api/ops/settings/schedule", schedule);
 
 // Tasks tab (Phase 5): read-only list. params: { status, staff_id, day, page }
-export const listTeamTasks = (params) => apiClient.get("api/ops/tasks", { params });
+export const listTeamTasks = (params) =>
+  apiClient.get("api/ops/tasks", { params });
+
+// Photo proof: a task's photos (links work for 10 minutes), and deleting one.
+export const getTaskPhotos = (taskId) =>
+  apiClient.get(`api/ops/tasks/${taskId}/photos`);
+export const deleteTaskPhoto = (photoId) =>
+  apiClient.delete(`api/ops/photos/${photoId}`);
