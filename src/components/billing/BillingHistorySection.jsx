@@ -146,6 +146,8 @@ const TOOL_LABELS = {
   ops_team_tasks: "Looked up team tasks",
   ops_team_updates: "Read team updates",
   ops_list_staff: "Looked up the team",
+  ops_update_setting: "Changed a team setting",
+  ops_get_settings: "Looked up team settings",
   voice_note: "Transcribed a voice note",
 };
 
@@ -164,9 +166,16 @@ const ACTION_TOOLS = new Set([
   "ops_log_update",
   "ops_update_task",
   "ops_assign_task",
+  "ops_update_setting",
 ]);
 
-const toolLabel = (t) => TOOL_LABELS[t] || "Assistant action";
+// "template:<name>": the WhatsApp fee for a Team assistant message sent as a
+// template (Meta's charge x2), not an AI step.
+const toolLabel = (t) =>
+  TOOL_LABELS[t] ||
+  (String(t).startsWith("template:")
+    ? "Team WhatsApp message fee"
+    : "Assistant action");
 
 const usageTitle = (tools) => {
   const uniq = [...new Set(tools)];

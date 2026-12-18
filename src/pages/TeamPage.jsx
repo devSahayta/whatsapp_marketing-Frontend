@@ -3,12 +3,14 @@
 // Team (Operations Assistant), Phase 1: the owner adds team members, shares
 // each person's invite link, and sees who has joined and agreed. Only shown to
 // accounts on the beta list (see /api/ops/settings).
-// Phase 3: below the team list, the owner sets when the daily WhatsApp
-// messages go out (TeamScheduleSettings).
 // Phase 5: a "Tasks" tab shows the team's tasks (read-only, TeamTasks).
 // The open tab is kept in the URL (?tab=tasks) so it can be linked to.
 // "How it works" (TeamGuide) explains the feature to the owner, and is also
 // shown under the switch while the feature is still off.
+// Phase 6: a "Settings" tab (TeamSettings: business profile, features, daily
+// message times, message limits). The daily message times moved there from
+// this tab. Each member has a "Limits" button for their own quiet hours and
+// daily message limit (empty = the business's limits).
 import React, { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -19,6 +21,8 @@ import {
   Loader2,
   MessageCircle,
   RefreshCw,
+  Settings as SettingsIcon,
+  SlidersHorizontal,
   Trash2,
   UserPlus,
   Users,
@@ -34,13 +38,14 @@ import {
   updateTeamMember,
 } from "../api/ops";
 import { showError, showSuccess } from "../utils/toast";
-import TeamScheduleSettings from "../components/TeamScheduleSettings";
+import TeamSettings from "../components/TeamSettings";
 import TeamTasks from "../components/TeamTasks";
 import TeamGuide from "../components/TeamGuide";
 
 const TABS = [
   { key: "members", label: "Team members", icon: Users },
   { key: "tasks", label: "Tasks", icon: ClipboardList },
+  { key: "settings", label: "Settings", icon: SettingsIcon },
   { key: "guide", label: "How it works", icon: BookOpen },
 ];
 
@@ -159,6 +164,127 @@ function InviteBox({ name, phone, invite, onClose }) {
   );
 }
 
+// A member's own limits. Empty = the business's limits (Settings tab).
+const hhmm = (t) => (t ? String(t).slice(0, 5) : "");
+function quietModeOf(m) {
+  if (!m.quiet_start && !m.quiet_end) return "default";
+  if (hhmm(m.quiet_start) === hhmm(m.quiet_end)) return "off";
+  return "custom";
+}
+
+function MemberLimits({ member, onSaved, onClose }) {
+  const [form, setForm] = useState(() => ({
+    cap: member.daily_msg_cap ?? "",
+    quiet_mode: quietModeOf(member),
+    quiet_start: quietModeOf(member) === "custom" ? hhmm(member.quiet_start) : "21:00",
+    quiet_end: quietModeOf(member) === "custom" ? hhmm(member.quiet_end) : "08:00",
+  }));
+  const [saving, setSaving] = useState(false);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const patch = {
+        daily_msg_cap: form.cap === "" ? null : Number(form.cap),
+        quiet_mode: form.quiet_mode,
+      };
+      if (form.quiet_mode === "custom") {
+        patch.quiet_start = form.quiet_start;
+        patch.quiet_end = form.quiet_end;
+      }
+      await updateTeamMember(member.staff_id, patch);
+      showSuccess(`Limits saved for ${member.name}.`);
+      await onSaved();
+      onClose();
+    } catch (err) {
+      showError(errMsg(err, "Couldn't save the limits."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <p className="text-sm font-semibold text-slate-800">
+        Message limits for {member.name}
+      </p>
+      <p className="mt-0.5 text-xs text-slate-500">
+        Leave as "Same as business" to use the limits on the Settings tab.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <label className="text-xs font-medium text-slate-700">
+          Quiet hours
+          <select
+            value={form.quiet_mode}
+            onChange={(e) => setForm({ ...form, quiet_mode: e.target.value })}
+            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm font-normal"
+          >
+            <option value="default">Same as business</option>
+            <option value="custom">Own quiet hours</option>
+            <option value="off">No quiet hours</option>
+          </select>
+          {form.quiet_mode === "custom" && (
+            <span className="mt-2 flex items-center gap-2">
+              <input
+                type="time"
+                value={form.quiet_start}
+                onChange={(e) => setForm({ ...form, quiet_start: e.target.value })}
+                className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm font-normal"
+              />
+              <span className="font-normal text-slate-500">to</span>
+              <input
+                type="time"
+                value={form.quiet_end}
+                onChange={(e) => setForm({ ...form, quiet_end: e.target.value })}
+                className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm font-normal"
+              />
+            </span>
+          )}
+        </label>
+        <label className="text-xs font-medium text-slate-700">
+          Daily message limit
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={form.cap}
+            placeholder="Same as business"
+            onChange={(e) => setForm({ ...form, cap: e.target.value })}
+            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm font-normal"
+          />
+        </label>
+      </div>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+        >
+          {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          Save
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const limitsLabel = (m) => {
+  const parts = [];
+  if (m.daily_msg_cap) parts.push(`${m.daily_msg_cap}/day`);
+  const q = quietModeOf(m);
+  if (q === "off") parts.push("no quiet hours");
+  if (q === "custom") parts.push(`quiet ${hhmm(m.quiet_start)}-${hhmm(m.quiet_end)}`);
+  return parts.join(", ");
+};
+
 export default function TeamPage() {
   const [loading, setLoading] = useState(true);
   const [settings, setSettings] = useState(null); // { available, enabled }
@@ -167,6 +293,7 @@ export default function TeamPage() {
   const [saving, setSaving] = useState(false);
   const [invite, setInvite] = useState(null); // { name, invite }
   const [busyId, setBusyId] = useState(null);
+  const [limitsFor, setLimitsFor] = useState(null); // staff_id being edited
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = TABS.some((t) => t.key === searchParams.get("tab"))
     ? searchParams.get("tab")
@@ -375,6 +502,8 @@ export default function TeamPage() {
 
           {tab === "tasks" ? (
             <TeamTasks />
+          ) : tab === "settings" ? (
+            <TeamSettings />
           ) : tab === "guide" ? (
             <TeamGuide />
           ) : (
@@ -449,7 +578,14 @@ export default function TeamPage() {
                             <p className="truncate text-sm font-semibold text-slate-900">
                               {m.name}
                             </p>
-                            <p className="text-xs text-slate-500">+{m.phone}</p>
+                            <p className="text-xs text-slate-500">
+                              +{m.phone}
+                              {limitsLabel(m) ? (
+                                <span className="ml-2 text-indigo-600">
+                                  {limitsLabel(m)}
+                                </span>
+                              ) : null}
+                            </p>
                           </div>
                           <span
                             className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${st.cls}`}
@@ -465,6 +601,16 @@ export default function TeamPage() {
                             <option value="staff">Staff</option>
                             <option value="manager">Manager</option>
                           </select>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              setLimitsFor(limitsFor === m.staff_id ? null : m.staff_id)
+                            }
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-60"
+                          >
+                            <SlidersHorizontal className="h-3.5 w-3.5" /> Limits
+                          </button>
                           {m.status === "invited" && (
                             <button
                               type="button"
@@ -484,14 +630,19 @@ export default function TeamPage() {
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
+                          {limitsFor === m.staff_id && (
+                            <MemberLimits
+                              member={m}
+                              onSaved={loadTeam}
+                              onClose={() => setLimitsFor(null)}
+                            />
+                          )}
                         </li>
                       );
                     })}
                   </ul>
                 )}
               </div>
-
-              <TeamScheduleSettings />
             </>
           )}
         </>

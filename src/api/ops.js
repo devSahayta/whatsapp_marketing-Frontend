@@ -30,3 +30,12 @@ export const getTaskPhotos = (taskId) =>
   apiClient.get(`api/ops/tasks/${taskId}/photos`);
 export const deleteTaskPhoto = (photoId) =>
   apiClient.delete(`api/ops/photos/${photoId}`);
+
+// Settings tab (Phase 6): which features are on, message limits (quiet hours,
+// daily limit per person) and the business profile (type, language).
+export const getOpsFeatures = () => apiClient.get("api/ops/features");
+export const setOpsFeature = (key, enabled) =>
+  apiClient.put(`api/ops/features/${key}`, { enabled });
+export const getOpsLimits = () => apiClient.get("api/ops/settings/limits");
+export const updateOpsLimits = (limits) =>
+  apiClient.put("api/ops/settings/limits", limits);
