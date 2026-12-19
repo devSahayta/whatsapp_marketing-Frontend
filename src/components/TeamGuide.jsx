@@ -270,9 +270,46 @@ export default function TeamGuide() {
           ]}
         />
         <p className="text-xs text-slate-500">
-          Change the times or switch any of them off under{" "}
-          <b>Team members → Team daily messages</b>. People with no open tasks
-          are not disturbed. Reminders arrive at the time they were set for.
+          Change the times or switch any of them off on the <b>Settings</b>{" "}
+          tab. People with no open tasks are not disturbed. Reminders arrive at
+          the time they were set for, unless it is in quiet hours (below).
+        </p>
+        <p className="font-medium text-slate-800">Quiet hours and daily limit</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <b>Quiet hours</b> (9 pm to 8 am to start with): no reminders or
+            task messages go to your team in this time. They wait and go out
+            when quiet hours end. Urgent messages, like an overdue task alert to
+            you or a manager, still go at once.
+          </li>
+          <li>
+            <b>Daily limit</b> (10 to start with): the most automatic messages
+            one team member gets in a day. Extra ones wait until the next
+            morning, and your daily summary says how many waited.
+          </li>
+          <li>
+            A reply to someone's own message is never held back. You don't
+            have a daily limit.
+          </li>
+          <li>
+            Change these on the <b>Settings</b> tab, or for one person with the{" "}
+            <b>Limits</b> button next to their name.
+          </li>
+        </ul>
+        <p className="font-medium text-slate-800">Switching features off</p>
+        <p>
+          On the <b>Settings</b> tab you can switch off what your business
+          doesn't use, like checklists, recurring tasks, photo proof, overdue
+          alerts or the weekly report. The assistant stops offering it to
+          everyone, and its messages stop. Tasks and reminders are always on.
+        </p>
+        <p className="font-medium text-slate-800">Changing settings on WhatsApp</p>
+        <p>
+          You or a manager can also say it to the assistant, e.g.{" "}
+          <Code>raat 9 ke baad staff ko message mat bhejo</Code> or{" "}
+          <Code>Ravi ko din mein 5 se zyada message nahi</Code>. It tells you
+          the change and saves it only after you reply <b>yes</b>. If a manager
+          changes something, you get a message about it.
         </p>
       </Section>
 
@@ -312,7 +349,7 @@ export default function TeamGuide() {
             Samvaadik assistant.
           </li>
           <li>
-            <b>Free:</b> daily messages, reminders, button taps, and short words
+            <b>No AI credits:</b> daily messages, reminders, button taps, and short words
             like <Code>tasks</Code>, <Code>done 2</Code> and{" "}
             <Code>summary</Code>.
           </li>
@@ -320,6 +357,15 @@ export default function TeamGuide() {
             When a task asks for something specific, the assistant checks the
             reply to it, so <Code>done 2</Code> for that task uses credits like
             a normal chat.
+          </li>
+          <li>
+            <b>WhatsApp message fee:</b> when the assistant has to message
+            someone who hasn't chatted in the last 24 hours (for example the
+            morning list or a new task), WhatsApp charges a small fee for that
+            message. It is taken from your credits as the WhatsApp fee x2,
+            usually 1 credit per message. It shows as "Team WhatsApp message
+            fee" in your billing history. Messages inside an open chat have no
+            fee.
           </li>
           <li>
             If your credits run out, the team assistant pauses. You get an alert
