@@ -39,3 +39,19 @@ export const setOpsFeature = (key, enabled) =>
 export const getOpsLimits = () => apiClient.get("api/ops/settings/limits");
 export const updateOpsLimits = (limits) =>
   apiClient.put("api/ops/settings/limits", limits);
+
+// Scheme tab (Phase 7): gold scheme members, instalments and daily rates.
+// Add and rate calls without confirm:true only show a preview; nothing is
+// saved until the same call is sent again with confirm:true.
+export const getSchemeStatus = () => apiClient.get("api/ops/scheme/status");
+export const installScheme = () => apiClient.post("api/ops/scheme/install");
+export const listSchemeMembers = (params) =>
+  apiClient.get("api/ops/scheme/members", { params });
+export const getSchemeMember = (recordId) =>
+  apiClient.get(`api/ops/scheme/members/${recordId}`);
+export const addSchemeMember = (body) =>
+  apiClient.post("api/ops/scheme/members", body);
+export const getSchemeRates = (params) =>
+  apiClient.get("api/ops/scheme/rates", { params });
+export const setSchemeRates = (body) =>
+  apiClient.post("api/ops/scheme/rates", body);

@@ -7,6 +7,8 @@
 // The open tab is kept in the URL (?tab=tasks) so it can be linked to.
 // "How it works" (TeamGuide) explains the feature to the owner, and is also
 // shown under the switch while the feature is still off.
+// Phase 7: a "Scheme" tab (TeamScheme: gold scheme members, instalments and
+// daily rates).
 // Phase 6: a "Settings" tab (TeamSettings: business profile, features, daily
 // message times, message limits). The daily message times moved there from
 // this tab. Each member has a "Limits" button for their own quiet hours and
@@ -18,6 +20,7 @@ import {
   Check,
   ClipboardCopy,
   ClipboardList,
+  Coins,
   Loader2,
   MessageCircle,
   RefreshCw,
@@ -41,10 +44,12 @@ import { showError, showSuccess } from "../utils/toast";
 import TeamSettings from "../components/TeamSettings";
 import TeamTasks from "../components/TeamTasks";
 import TeamGuide from "../components/TeamGuide";
+import TeamScheme from "../components/TeamScheme";
 
 const TABS = [
   { key: "members", label: "Team members", icon: Users },
   { key: "tasks", label: "Tasks", icon: ClipboardList },
+  { key: "scheme", label: "Scheme", icon: Coins },
   { key: "settings", label: "Settings", icon: SettingsIcon },
   { key: "guide", label: "How it works", icon: BookOpen },
 ];
@@ -176,8 +181,10 @@ function MemberLimits({ member, onSaved, onClose }) {
   const [form, setForm] = useState(() => ({
     cap: member.daily_msg_cap ?? "",
     quiet_mode: quietModeOf(member),
-    quiet_start: quietModeOf(member) === "custom" ? hhmm(member.quiet_start) : "21:00",
-    quiet_end: quietModeOf(member) === "custom" ? hhmm(member.quiet_end) : "08:00",
+    quiet_start:
+      quietModeOf(member) === "custom" ? hhmm(member.quiet_start) : "21:00",
+    quiet_end:
+      quietModeOf(member) === "custom" ? hhmm(member.quiet_end) : "08:00",
   }));
   const [saving, setSaving] = useState(false);
 
@@ -228,14 +235,18 @@ function MemberLimits({ member, onSaved, onClose }) {
               <input
                 type="time"
                 value={form.quiet_start}
-                onChange={(e) => setForm({ ...form, quiet_start: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, quiet_start: e.target.value })
+                }
                 className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm font-normal"
               />
               <span className="font-normal text-slate-500">to</span>
               <input
                 type="time"
                 value={form.quiet_end}
-                onChange={(e) => setForm({ ...form, quiet_end: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, quiet_end: e.target.value })
+                }
                 className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-sm font-normal"
               />
             </span>
@@ -281,7 +292,8 @@ const limitsLabel = (m) => {
   if (m.daily_msg_cap) parts.push(`${m.daily_msg_cap}/day`);
   const q = quietModeOf(m);
   if (q === "off") parts.push("no quiet hours");
-  if (q === "custom") parts.push(`quiet ${hhmm(m.quiet_start)}-${hhmm(m.quiet_end)}`);
+  if (q === "custom")
+    parts.push(`quiet ${hhmm(m.quiet_start)}-${hhmm(m.quiet_end)}`);
   return parts.join(", ");
 };
 
@@ -502,6 +514,8 @@ export default function TeamPage() {
 
           {tab === "tasks" ? (
             <TeamTasks />
+          ) : tab === "scheme" ? (
+            <TeamScheme />
           ) : tab === "settings" ? (
             <TeamSettings />
           ) : tab === "guide" ? (
@@ -605,7 +619,9 @@ export default function TeamPage() {
                             type="button"
                             disabled={busy}
                             onClick={() =>
-                              setLimitsFor(limitsFor === m.staff_id ? null : m.staff_id)
+                              setLimitsFor(
+                                limitsFor === m.staff_id ? null : m.staff_id,
+                              )
                             }
                             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200 disabled:opacity-60"
                           >

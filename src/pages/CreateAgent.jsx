@@ -1,7 +1,7 @@
 // src/pages/CreateAgent.jsx
 // Create OR Edit an AI Agent (same component, driven by URL param)
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -19,6 +19,7 @@ import {
   Hash,
   GitBranch,
   ShieldAlert,
+  Upload,
 } from "lucide-react";
 
 import useAuthUser from "../hooks/useAuthUser";
@@ -355,6 +356,50 @@ export default function CreateAgent() {
 
   const update = (key, val) => setForm((p) => ({ ...p, [key]: val }));
 
+  // JSON of the form as last loaded/saved, to detect unsaved edits.
+  const savedSnapshotRef = useRef("");
+  const isDirty =
+    isEditing && JSON.stringify(form) !== savedSnapshotRef.current;
+
+  // "Test This Agent" runs against the SAVED agent. If there are unsaved edits,
+  // save them first so the test never uses a stale prompt.
+  const handleTest = async () => {
+    if (isDirty) {
+      if (!form.name.trim()) return showError("Agent name is required");
+      if (!form.system_prompt.trim())
+        return showError("System prompt is required");
+      setSaving(true);
+      try {
+        await updateAgent(agent_id, form);
+        savedSnapshotRef.current = JSON.stringify(form);
+        showSuccess("Changes saved");
+      } catch (err) {
+        setSaving(false);
+        return showError(err?.response?.data?.error || "Failed to save agent");
+      }
+      setSaving(false);
+    }
+    navigate(`/agents/${agent_id}/test`);
+  };
+
+  // Load the prompt from a .txt/.md file. Avoids the clipboard entirely, which
+  // is unreliable for long text on some tablets (e.g. iPad Safari).
+  const promptFileRef = useRef(null);
+  const handlePromptFile = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // allow picking the same file again
+    if (!file) return;
+    if (file.size > 200 * 1024)
+      return showError("File is too large for a prompt");
+    const reader = new FileReader();
+    reader.onload = () => {
+      update("system_prompt", String(reader.result || ""));
+      showSuccess(`Loaded ${String(reader.result || "").length} characters`);
+    };
+    reader.onerror = () => showError("Could not read that file");
+    reader.readAsText(file);
+  };
+
   useEffect(() => {
     if (!user?.id) return;
     const init = async () => {
@@ -368,7 +413,7 @@ export default function CreateAgent() {
         if (isEditing) {
           const res = await getAgentById(agent_id);
           const a = res.data.agent;
-          setForm({
+          const loaded = {
             name: a.name || "",
             description: a.description || "",
             system_prompt: a.system_prompt || "",
@@ -378,7 +423,9 @@ export default function CreateAgent() {
             fallback_action: a.fallback_action || "handoff_to_agent",
             exit_keywords: a.exit_keywords || [],
             status: a.status || "active",
-          });
+          };
+          setForm(loaded);
+          savedSnapshotRef.current = JSON.stringify(loaded);
         }
       } catch {
         showError("Failed to load data");
@@ -639,7 +686,10 @@ Keep replies short and friendly. If you can't help, offer to transfer to a human
 You can use details captured earlier in the flow:
 Customer name: {{name}}
 Order ID: {{order_id}}`}
-              rows={10}
+              rows={Math.min(
+                30,
+                Math.max(10, form.system_prompt.split("\n").length + 1),
+              )}
               style={{
                 ...inputBase,
                 resize: "vertical",
@@ -647,6 +697,47 @@ Order ID: {{order_id}}`}
                 minHeight: 220,
               }}
             />
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 10,
+                marginTop: 8,
+                fontSize: 11,
+                color: "#64748b",
+              }}
+            >
+              <span>
+                {form.system_prompt.length.toLocaleString()} characters ·{" "}
+                {form.system_prompt.split("\n").length} lines
+              </span>
+              <button
+                type="button"
+                onClick={() => promptFileRef.current?.click()}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  padding: "5px 10px",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: 7,
+                  background: "#fff",
+                  color: "#475569",
+                  fontSize: 11,
+                  cursor: "pointer",
+                }}
+              >
+                <Upload size={12} /> Load from .txt file
+              </button>
+              <input
+                ref={promptFileRef}
+                type="file"
+                accept=".txt,.md,text/plain"
+                onChange={handlePromptFile}
+                style={{ display: "none" }}
+              />
+            </div>
             <div
               style={{
                 display: "flex",
@@ -1175,7 +1266,8 @@ Order ID: {{order_id}}`}
 
           {isEditing && (
             <button
-              onClick={() => navigate(`/agents/${agent_id}/test`)}
+              onClick={handleTest}
+              disabled={saving}
               style={{
                 width: "100%",
                 display: "flex",
@@ -1197,7 +1289,8 @@ Order ID: {{order_id}}`}
               }
               onMouseLeave={(e) => (e.currentTarget.style.background = "#fff")}
             >
-              <Zap size={14} /> Test This Agent
+              <Zap size={14} />{" "}
+              {isDirty ? "Save & Test This Agent" : "Test This Agent"}
             </button>
           )}
         </div>

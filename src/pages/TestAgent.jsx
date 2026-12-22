@@ -19,7 +19,7 @@ import {
   Info,
 } from "lucide-react";
 
-import { showError } from "../utils/toast";
+import { showError, showSuccess } from "../utils/toast";
 import { getAgentById, testAgent } from "../api/agents";
 
 const MODEL_LABEL = {
@@ -189,9 +189,31 @@ export default function TestAgent() {
     const text = input.trim();
     if (!text || sending) return;
 
+    // If the agent was edited since this chat started, old replies in the
+    // history would make the model keep following the OLD prompt. Check first
+    // and start a fresh conversation with the latest prompt.
+    let baseHistory = history;
+    let baseMessages = null;
+    try {
+      const fresh = (await getAgentById(agent_id)).data.agent;
+      if (
+        agent?.updated_at &&
+        fresh?.updated_at &&
+        fresh.updated_at !== agent.updated_at
+      ) {
+        setAgent(fresh);
+        baseHistory = [];
+        baseMessages = [];
+        setTurnCount(0);
+        showSuccess("Prompt was updated — started a fresh test conversation");
+      }
+    } catch {
+      // if the check fails, carry on with the normal flow
+    }
+
     const userMsg = { role: "user", content: text };
-    setMessages((prev) => [...prev, userMsg]);
-    setHistory((prev) => [...prev, { role: "user", content: text }]);
+    setMessages((prev) => [...(baseMessages ?? prev), userMsg]);
+    setHistory([...baseHistory, { role: "user", content: text }]);
     setInput("");
     setSending(true);
 
@@ -199,7 +221,7 @@ export default function TestAgent() {
     setMessages((prev) => [...prev, { role: "typing" }]);
 
     try {
-      const res = await testAgent(agent_id, text, history);
+      const res = await testAgent(agent_id, text, baseHistory);
       const { reply, updated_history, usage } = res.data;
 
       setMessages((prev) => {
