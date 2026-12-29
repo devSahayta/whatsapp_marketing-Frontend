@@ -1,4 +1,4 @@
-// src/components/TeamScheduleSettings.jsx
+// src/components/team/TeamScheduleSettings.jsx
 //
 // Team (Operations Assistant) – when the daily WhatsApp messages go out:
 //   - Morning task list   (each team member's open tasks)
@@ -10,8 +10,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, RefreshCw } from "lucide-react";
-import { getOpsSchedule, updateOpsSchedule } from "../api/ops";
-import { showError, showSuccess } from "../utils/toast";
+import { getOpsSchedule, updateOpsSchedule } from "../../api/ops";
+import { showError, showSuccess } from "../../utils/toast";
 
 const ROWS = [
   {
@@ -35,7 +35,9 @@ const ROWS = [
 ];
 
 const formatTime = (hhmm) => {
-  const [h, m] = String(hhmm || "").split(":").map(Number);
+  const [h, m] = String(hhmm || "")
+    .split(":")
+    .map(Number);
   if (!Number.isFinite(h)) return "";
   const d = new Date();
   d.setHours(h, m || 0, 0, 0);
@@ -50,7 +52,7 @@ const Toggle = ({ checked, onChange, label }) => (
     aria-label={label}
     onClick={() => onChange(!checked)}
     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-      checked ? "bg-indigo-600" : "bg-slate-300"
+      checked ? "bg-blue-600" : "bg-slate-300"
     }`}
   >
     <span
@@ -108,7 +110,10 @@ const TeamScheduleSettings = () => {
       setForm(r.data.schedule);
       showSuccess("Daily message times saved.");
     } catch (error) {
-      showError(error?.response?.data?.error || "Couldn't save the times. Please try again.");
+      showError(
+        error?.response?.data?.error ||
+          "Couldn't save the times. Please try again.",
+      );
     } finally {
       setSaving(false);
     }
@@ -117,23 +122,23 @@ const TeamScheduleSettings = () => {
   if (loading || !visible || !form) return null;
 
   return (
-    <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-center gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
-          <CalendarClock className="h-5 w-5 text-indigo-600" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50">
+          <CalendarClock className="h-5 w-5 text-blue-600" />
         </div>
         <div>
           <h2 className="text-base font-semibold text-slate-900">
             Team daily messages
           </h2>
-          <p className="mt-0.5 text-sm text-slate-600">
+          <p className="mb-0 mt-0.5 text-sm text-slate-600">
             Choose when your team gets their WhatsApp task list and check-in,
             and when you get the daily summary. Times are India time (IST).
           </p>
         </div>
       </div>
 
-      <div className="mt-5 divide-y divide-slate-100 rounded-2xl border border-slate-100">
+      <div className="mt-5 divide-y divide-slate-100 rounded-xl border border-slate-100">
         {ROWS.map(({ key, title, description }) => {
           const on = form[`${key}_enabled`];
           return (
@@ -148,10 +153,14 @@ const TeamScheduleSettings = () => {
                   onChange={(v) => set(`${key}_enabled`, v)}
                 />
                 <div>
-                  <p className={`text-sm font-medium ${on ? "text-gray-900" : "text-gray-400"}`}>
+                  <p
+                    className={`mb-0 text-sm font-medium ${on ? "text-gray-900" : "text-gray-400"}`}
+                  >
                     {title}
                   </p>
-                  <p className="mt-0.5 text-xs text-gray-500">{description}</p>
+                  <p className="mb-0 mt-0.5 text-xs text-gray-500">
+                    {description}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 pl-14 sm:pl-0">
@@ -160,7 +169,7 @@ const TeamScheduleSettings = () => {
                   value={form[`${key}_time`]}
                   disabled={!on}
                   onChange={(e) => set(`${key}_time`, e.target.value)}
-                  className="rounded-xl border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none disabled:bg-slate-50 disabled:text-gray-400"
+                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-50 disabled:text-gray-400"
                 />
                 <span className="w-20 text-xs text-gray-500">
                   {on ? formatTime(form[`${key}_time`]) : "Off"}
@@ -171,7 +180,7 @@ const TeamScheduleSettings = () => {
         })}
       </div>
 
-      <p className="mt-3 text-xs text-gray-500">
+      <p className="mb-0 mt-3 text-xs text-gray-500">
         Messages go out within a few minutes of the time you set. A change
         applies from the next day if today's message has already been sent.
       </p>
@@ -181,7 +190,7 @@ const TeamScheduleSettings = () => {
           type="button"
           onClick={handleSave}
           disabled={!dirty || saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : null}
           {saving ? "Saving..." : "Save times"}
@@ -190,7 +199,7 @@ const TeamScheduleSettings = () => {
           <button
             type="button"
             onClick={() => setForm(saved)}
-            className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
             Undo changes
           </button>
