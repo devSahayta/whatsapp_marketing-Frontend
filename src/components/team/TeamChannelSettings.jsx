@@ -104,7 +104,9 @@ function NumberPicker({ onPicked, onCancel }) {
                 ? "The number your customers use. Your team members reach the team assistant; customers keep reaching your chatbot."
                 : "A team-only number. Everyone who writes to it reaches the team assistant."}
               {!n.connected && " This number is not fully set up on WhatsApp yet."}
-              {!n.usable && " Already used by another account."}
+              {n.is_samvaadik
+                ? " This is the Samvaadik number your team already uses."
+                : !n.usable && " Already used by another account."}
             </p>
           </div>
         </label>
