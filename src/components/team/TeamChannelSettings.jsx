@@ -1,4 +1,4 @@
-// src/components/TeamChannelSettings.jsx
+// src/components/team/TeamChannelSettings.jsx
 //
 // Team page → Settings tab → "WhatsApp number" (Phase 8).
 // Which number the team talks to: the Samvaadik number (default) or the
@@ -26,16 +26,12 @@ import {
   moveTeamToOwnNumber,
   moveTeamToSharedNumber,
   submitOpsChannelTemplates,
-} from "../api/ops";
-import { showError, showSuccess } from "../utils/toast";
+} from "../../api/ops";
+import { showError, showSuccess } from "../../utils/toast";
+import { errMsg, primaryBtn, secondaryBtn } from "./teamUi";
 
-const errMsg = (err, fallback) =>
-  err?.response?.data?.error || err?.message || fallback;
-
-const btn =
-  "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60";
-const primary = `${btn} bg-indigo-600 text-white hover:bg-indigo-700`;
-const secondary = `${btn} border border-gray-300 bg-white text-gray-700 hover:bg-gray-50`;
+const primary = `${primaryBtn} h-10`;
+const secondary = `${secondaryBtn} h-10`;
 
 function NumberPicker({ onPicked, onCancel }) {
   const [numbers, setNumbers] = useState(null);
@@ -86,7 +82,7 @@ function NumberPicker({ onPicked, onCancel }) {
           key={n.phone_number_id}
           className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${
             picked === n.phone_number_id
-              ? "border-indigo-500 bg-indigo-50"
+              ? "border-blue-600 bg-blue-50"
               : "border-gray-200"
           } ${!n.usable ? "cursor-not-allowed opacity-50" : ""}`}
         >
@@ -143,7 +139,7 @@ function Progress({ templates }) {
       </div>
       <div className="mt-1 h-2 rounded-full bg-gray-100">
         <div
-          className="h-2 rounded-full bg-indigo-600"
+          className="h-2 rounded-full bg-blue-600"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -161,7 +157,7 @@ function Progress({ templates }) {
   );
 }
 
-export default function TeamChannelSettings() {
+export default function TeamChannelSettings({ onAvailable }) {
   const [view, setView] = useState(null);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState("");
@@ -174,6 +170,11 @@ export default function TeamChannelSettings() {
   useEffect(() => {
     load();
   }, []);
+
+  // the Settings menu lists this section only when it is switched on
+  useEffect(() => {
+    if (view && onAvailable) onAvailable(!!view.available);
+  }, [view, onAvailable]);
 
   const run = async (key, fn, ok, confirmText) => {
     if (confirmText && !window.confirm(confirmText)) return;
@@ -203,8 +204,8 @@ export default function TeamChannelSettings() {
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
       <div className="flex items-center gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
-          <Phone className="h-5 w-5 text-indigo-600" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50">
+          <Phone className="h-5 w-5 text-blue-600" />
         </div>
         <div>
           <h2 className="text-base font-semibold text-slate-900">
@@ -360,7 +361,7 @@ export default function TeamChannelSettings() {
               )}
               <button
                 type="button"
-                className="mt-3 block text-xs font-medium text-indigo-600 hover:underline"
+                className="mt-3 block text-xs font-medium text-blue-600 hover:underline"
                 onClick={() => setPicking(true)}
               >
                 Use a different number

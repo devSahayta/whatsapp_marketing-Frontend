@@ -21,6 +21,10 @@ export const getOpsSchedule = () => apiClient.get("api/ops/settings/schedule");
 export const updateOpsSchedule = (schedule) =>
   apiClient.put("api/ops/settings/schedule", schedule);
 
+// The "Today" banner on the Team page: late work, waiting invites, open and
+// late tasks per person, today's gold rates.
+export const getOpsToday = () => apiClient.get("api/ops/today");
+
 // Tasks tab (Phase 5): read-only list. params: { status, staff_id, day, page }
 export const listTeamTasks = (params) =>
   apiClient.get("api/ops/tasks", { params });
@@ -69,3 +73,14 @@ export const getSchemeRates = (params) =>
   apiClient.get("api/ops/scheme/rates", { params });
 export const setSchemeRates = (body) =>
   apiClient.post("api/ops/scheme/rates", body);
+
+// Gold ledger (Phase 9). The POSTs preview unless body.confirm is true;
+// saving needs body.request_id (a uuid made when the preview was shown).
+export const getMemberLedger = (recordId) =>
+  apiClient.get(`api/ops/scheme/members/${recordId}/ledger`);
+export const addLedgerTestPayment = (recordId, body) =>
+  apiClient.post(`api/ops/scheme/members/${recordId}/payments`, body);
+export const addLedgerOpening = (recordId, body) =>
+  apiClient.post(`api/ops/scheme/members/${recordId}/opening`, body);
+export const correctLedgerLine = (recordId, body) =>
+  apiClient.post(`api/ops/scheme/members/${recordId}/corrections`, body);

@@ -1,4 +1,4 @@
-// src/components/TaskPhotos.jsx
+// src/components/team/TaskPhotos.jsx
 //
 // Photo proof for one task (Tasks tab on the Team page). Photos are kept
 // privately for 30 days; the links from the server work for 10 minutes, so
@@ -6,8 +6,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Camera, ImageOff, Loader2, Trash2, X } from "lucide-react";
-import { getTaskPhotos, deleteTaskPhoto } from "../api/ops";
-import { showError, showSuccess } from "../utils/toast";
+import { getTaskPhotos, deleteTaskPhoto } from "../../api/ops";
+import { showError, showSuccess } from "../../utils/toast";
 
 function when(iso, tz) {
   if (!iso) return "";
@@ -77,12 +77,12 @@ export default function TaskPhotos({ task, timezone, onClose, onChanged }) {
       aria-label="Task photos"
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-xl"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-gray-100 bg-white px-5 py-4">
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-indigo-600">
+            <p className="mb-0 flex items-center gap-1.5 text-xs font-medium text-blue-600">
               <Camera className="h-3.5 w-3.5" /> Photo proof
             </p>
             <h3 className="mt-0.5 truncate text-base font-semibold text-slate-900">
@@ -101,7 +101,7 @@ export default function TaskPhotos({ task, timezone, onClose, onChanged }) {
 
         <div className="space-y-4 p-5">
           {error ? (
-            <p className="text-sm text-rose-600">
+            <p className="mb-0 text-sm text-rose-600">
               {error}{" "}
               <button
                 type="button"
@@ -113,10 +113,10 @@ export default function TaskPhotos({ task, timezone, onClose, onChanged }) {
             </p>
           ) : !photos ? (
             <div className="flex justify-center p-8">
-              <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+              <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
             </div>
           ) : !photos.length ? (
-            <p className="py-6 text-center text-sm text-slate-500">
+            <p className="mb-0 py-6 text-center text-sm text-slate-500">
               {task.proof_required
                 ? "No photo yet. The task will be finished when the photo is sent on WhatsApp."
                 : "No photos for this task."}
@@ -125,7 +125,7 @@ export default function TaskPhotos({ task, timezone, onClose, onChanged }) {
             photos.map((p) => (
               <figure
                 key={p.photo_id}
-                className="overflow-hidden rounded-xl border border-gray-200"
+                className="overflow-hidden rounded-xl border border-slate-200"
               >
                 {p.url ? (
                   <a href={p.url} target="_blank" rel="noreferrer">

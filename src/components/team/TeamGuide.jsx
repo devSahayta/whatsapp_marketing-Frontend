@@ -1,4 +1,4 @@
-// src/components/TeamGuide.jsx
+// src/components/team/TeamGuide.jsx
 //
 // Team (Operations Assistant): the "How it works" tab on the Team page.
 // A plain guide for the owner, plus a Hinglish cheat sheet the owner can copy
@@ -19,15 +19,15 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
-import { showError } from "../utils/toast";
+import { showError } from "../../utils/toast";
 
 const VOICE_SOON = false;
 
 const Section = ({ icon: Icon, title, badge, children }) => (
-  <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+  <section className="rounded-xl border border-slate-200 bg-white p-5">
     <div className="flex items-center gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
-        <Icon className="h-5 w-5 text-indigo-600" />
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50">
+        <Icon className="h-5 w-5 text-blue-600" />
       </div>
       <h2 className="text-base font-semibold text-slate-900">{title}</h2>
       {badge && (
@@ -119,8 +119,8 @@ function CopyStaffSheet() {
       onClick={copy}
       className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
         copied
-          ? "bg-emerald-100 text-emerald-700"
-          : "bg-indigo-600 text-white hover:bg-indigo-700"
+          ? "bg-blue-100 text-blue-700"
+          : "bg-blue-600 text-white hover:bg-blue-700"
       }`}
     >
       {copied ? (
@@ -136,11 +136,11 @@ function CopyStaffSheet() {
 export default function TeamGuide() {
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
-        <h2 className="text-base font-semibold text-indigo-900">
+      <div className="rounded-xl border border-blue-100 bg-blue-50 p-5">
+        <h2 className="text-base font-semibold text-blue-900">
           Run your team's daily work on WhatsApp
         </h2>
-        <p className="mt-1 text-sm text-indigo-800">
+        <p className="mb-0 mt-1 text-sm text-blue-800">
           Give tasks, get updates, send reminders and see who did what, all by
           chatting with the Samvaadik assistant. Your team needs no app and no
           login, just WhatsApp. They can write in English, Hindi or Hinglish.
@@ -150,12 +150,12 @@ export default function TeamGuide() {
       <Section icon={UserPlus} title="1. Add your team">
         <ol className="list-decimal space-y-1.5 pl-5">
           <li>
-            Switch on <b>Team feature</b> at the top of this page.
+            Switch on <b>Assistant</b> at the top of this page.
           </li>
           <li>
-            In <b>Team members</b>, add each person: name, WhatsApp number and
-            role. A <b>Manager</b> can give work to the team. <b>Staff</b> see
-            and update only their own work.
+            Press <b>Invite person</b> and add each person: name, WhatsApp
+            number and role. A <b>Manager</b> can give work to the team.{" "}
+            <b>Staff</b> see and update only their own work.
           </li>
           <li>
             Press <b>Send invite on WhatsApp</b> and send the message to that
@@ -172,7 +172,7 @@ export default function TeamGuide() {
         icon={MessageSquareText}
         title="2. Give work and check on your team"
       >
-        <p>
+        <p className="mb-0 text-[inherit]">
           Message the Samvaadik assistant from your linked WhatsApp number, the
           same way you would message a person:
         </p>
@@ -185,7 +185,7 @@ export default function TeamGuide() {
           </li>
           <li>"What did Ravi do today?"</li>
         </ul>
-        <p>
+        <p className="mb-0 text-[inherit]">
           The assistant creates the task and tells the person on WhatsApp. Quick
           words you can send:
         </p>
@@ -199,7 +199,9 @@ export default function TeamGuide() {
             ],
           ]}
         />
-        <p className="font-medium text-slate-800">When a task is finished</p>
+        <p className="mb-0 font-medium text-slate-800">
+          When a task is finished
+        </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             If the task asks for something specific (for example "send the
@@ -223,7 +225,7 @@ export default function TeamGuide() {
             see the team's open work.
           </li>
         </ul>
-        <p className="font-medium text-slate-800">Photo proof</p>
+        <p className="mb-0 font-medium text-slate-800">Photo proof</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             Ask for a photo when you give the task, for example "Ravi ko bolo
@@ -246,7 +248,7 @@ export default function TeamGuide() {
             with the photo is read by the assistant, like a normal message.
           </li>
         </ul>
-        <p className="text-xs text-slate-500">
+        <p className="mb-0 text-xs text-slate-500">
           The <b>Tasks</b> tab on this page shows every task. You can filter it
           by person, date and status, and open the photos sent for a task.
         </p>
@@ -269,12 +271,14 @@ export default function TeamGuide() {
             ["8:00 pm", "You", "Daily team summary"],
           ]}
         />
-        <p className="text-xs text-slate-500">
-          Change the times or switch any of them off on the <b>Settings</b>{" "}
-          tab. People with no open tasks are not disturbed. Reminders arrive at
-          the time they were set for, unless it is in quiet hours (below).
+        <p className="mb-0 text-xs text-slate-500">
+          Change the times or switch any of them off on the <b>Settings</b> tab.
+          People with no open tasks are not disturbed. Reminders arrive at the
+          time they were set for, unless it is in quiet hours (below).
         </p>
-        <p className="font-medium text-slate-800">Quiet hours and daily limit</p>
+        <p className="mb-0 font-medium text-slate-800">
+          Quiet hours and daily limit
+        </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <b>Quiet hours</b> (9 pm to 8 am to start with): no reminders or
@@ -288,23 +292,27 @@ export default function TeamGuide() {
             morning, and your daily summary says how many waited.
           </li>
           <li>
-            A reply to someone's own message is never held back. You don't
-            have a daily limit.
+            A reply to someone's own message is never held back. You don't have
+            a daily limit.
           </li>
           <li>
-            Change these on the <b>Settings</b> tab, or for one person with the{" "}
-            <b>Limits</b> button next to their name.
+            Change these on the <b>Settings</b> tab, or for one person with the
+            moon button next to their name on the <b>People</b> tab.
           </li>
         </ul>
-        <p className="font-medium text-slate-800">Switching features off</p>
-        <p>
+        <p className="mb-0 font-medium text-slate-800">
+          Switching features off
+        </p>
+        <p className="mb-0 text-[inherit]">
           On the <b>Settings</b> tab you can switch off what your business
           doesn't use, like checklists, recurring tasks, photo proof, overdue
           alerts or the weekly report. The assistant stops offering it to
           everyone, and its messages stop. Tasks and reminders are always on.
         </p>
-        <p className="font-medium text-slate-800">Changing settings on WhatsApp</p>
-        <p>
+        <p className="mb-0 font-medium text-slate-800">
+          Changing settings on WhatsApp
+        </p>
+        <p className="mb-0 text-[inherit]">
           You or a manager can also say it to the assistant, e.g.{" "}
           <Code>raat 9 ke baad staff ko message mat bhejo</Code> or{" "}
           <Code>Ravi ko din mein 5 se zyada message nahi</Code>. It tells you
@@ -318,7 +326,7 @@ export default function TeamGuide() {
         title="4. Voice notes"
         badge={VOICE_SOON ? "Coming soon" : null}
       >
-        <p>
+        <p className="mb-0 text-[inherit]">
           Your team can speak instead of typing, in Hindi, Hinglish or English.
         </p>
         <ul className="list-disc space-y-1 pl-5">
@@ -349,8 +357,8 @@ export default function TeamGuide() {
             Samvaadik assistant.
           </li>
           <li>
-            <b>No AI credits:</b> daily messages, reminders, button taps, and short words
-            like <Code>tasks</Code>, <Code>done 2</Code> and{" "}
+            <b>No AI credits:</b> daily messages, reminders, button taps, and
+            short words like <Code>tasks</Code>, <Code>done 2</Code> and{" "}
             <Code>summary</Code>.
           </li>
           <li>
@@ -382,7 +390,7 @@ export default function TeamGuide() {
         title="6. Cheat sheet for your team (Hinglish)"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-slate-600">
+          <p className="mb-0 text-slate-600">
             Copy this and send it to your team on WhatsApp.
           </p>
           <CopyStaffSheet />
@@ -423,7 +431,7 @@ export default function TeamGuide() {
             [<Code key="r">reset</Code>, "Chat naye se shuru"],
           ]}
         />
-        <p className="text-xs text-slate-500">
+        <p className="mb-0 text-xs text-slate-500">
           Subah aapke tasks ki list aur shaam ko "Aaj kya kaam hua?" message
           aayega. Message ke neeche buttons (Mark done, Show my tasks) bas tap
           karein.
