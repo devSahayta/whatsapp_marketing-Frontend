@@ -365,7 +365,9 @@ export default function TeamGuide() {
             message. It is taken from your credits as the WhatsApp fee x2,
             usually 1 credit per message. It shows as "Team WhatsApp message
             fee" in your billing history. Messages inside an open chat have no
-            fee.
+            fee. If your team uses your own WhatsApp number (Settings), WhatsApp
+            bills these messages to your own WhatsApp account instead, and no
+            credits are taken for them.
           </li>
           <li>
             If your credits run out, the team assistant pauses. You get an alert

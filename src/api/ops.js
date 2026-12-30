@@ -40,6 +40,20 @@ export const getOpsLimits = () => apiClient.get("api/ops/settings/limits");
 export const updateOpsLimits = (limits) =>
   apiClient.put("api/ops/settings/limits", limits);
 
+// Settings tab, "WhatsApp number" (Phase 8): the team on the business's own
+// WhatsApp number instead of the Samvaadik number.
+export const getOpsChannel = () => apiClient.get("api/ops/channel");
+export const getOpsChannelNumbers = () => apiClient.get("api/ops/channel/numbers");
+export const chooseOpsChannelNumber = (phone_number_id) =>
+  apiClient.put("api/ops/channel", { phone_number_id });
+export const submitOpsChannelTemplates = () =>
+  apiClient.post("api/ops/channel/templates");
+export const checkOpsChannelTemplates = () =>
+  apiClient.post("api/ops/channel/templates/check");
+export const moveTeamToOwnNumber = () => apiClient.post("api/ops/channel/live");
+export const moveTeamToSharedNumber = () =>
+  apiClient.post("api/ops/channel/switch-back");
+
 // Scheme tab (Phase 7): gold scheme members, instalments and daily rates.
 // Add and rate calls without confirm:true only show a preview; nothing is
 // saved until the same call is sent again with confirm:true.

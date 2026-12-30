@@ -6,6 +6,8 @@
 //   3. Schedules & limits – daily message times (TeamScheduleSettings) and
 //                           the message limits: quiet hours and how many
 //                           automatic messages one person gets in a day
+//   4. WhatsApp number    – (Phase 8, only when switched on for the account)
+//                           the team on the business's own number
 // One person's own limits are set on the Team members tab (Limits button).
 // The owner or a manager can also change these by chat on WhatsApp.
 
@@ -25,6 +27,7 @@ import {
 } from "../api/ops";
 import { showError, showSuccess } from "../utils/toast";
 import TeamScheduleSettings from "./TeamScheduleSettings";
+import TeamChannelSettings from "./TeamChannelSettings";
 
 const errMsg = (err, fallback) =>
   err?.response?.data?.error || err?.message || fallback;
@@ -423,6 +426,7 @@ export default function TeamSettings() {
       <FeaturesSection />
       <TeamScheduleSettings />
       <LimitsSection limits={limits} />
+      <TeamChannelSettings />
       <p className="px-1 text-xs text-slate-500">
         Tip: you or a manager can also change these on WhatsApp, e.g. "don't
         message the team after 9 pm". The assistant asks you to confirm first,
